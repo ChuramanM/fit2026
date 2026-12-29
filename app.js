@@ -24,10 +24,8 @@
       const cut = localDate(new Date(Date.now() - 14*864e5));
       const recent = days.filter(d => d.date > cut && d.date <= today());
       const tips = Coach.suggestions(recent, current()), d = done[today()] || [];
-      const stat = (k, label, dp) => { const v = Coach.avg(recent.slice(-7), k); return '<div>'+label+': <b>'+(v ? v.toLocaleString('en-US',{maximumFractionDigits:dp}) : 'no data')+'</b></div>'; };
-      return '<div class="c"><h2>Today’s 3 actions</h2>' + tips.map(t => '<label><input type="checkbox" data-tip="'+esc(t.id)+'" '+(d.includes(t.id)?'checked':'')+'> <b>'+esc(t.title)+'</b><br><span class="m">'+esc(t.why)+'</span></label>').join('') +
-        '</div><div class="c"><h2>Recent averages (up to 7 entries)</h2>' + stat('steps','Steps',0) + stat('sleepH','Sleep (h)',1) + stat('restHR','Resting heart rate',0) + stat('activeMin','Active minutes',0) + stat('weight','Weight (kg)',1) +
-        (recent.length ? '' : '<p class="m">No recent data. Use the Data tab.</p>') + '</div>';
+      return '<div class="c hero"><h2>Today’s 3 actions</h2><div class="m">'+tips.filter(t => d.includes(t.id)).length+' of '+tips.length+' done</div>' + tips.map(t => '<label class="act"><input type="checkbox" data-tip="'+esc(t.id)+'" '+(d.includes(t.id)?'checked':'')+'><span><b>'+esc(t.title)+'</b><br><span class="m">'+esc(t.why)+'</span></span></label>').join('') +
+        '</div><h3>Your last 14 days</h3>' + Charts.all(recent, profile);
     },
     meals() {
       if (!profile) return '<div class="c">Fill in <b>Profile</b> first.</div>';
@@ -79,6 +77,8 @@
   }
 
   document.addEventListener('click', async e => {
+    const hit = e.target.closest('[data-tipv]');
+    if (hit) { hit.closest('.c').querySelector('.tip').textContent = hit.dataset.tipv; return; }
     const t = e.target.closest('[data-tab],[data-act]');
     if (!t) return;
     if (t.dataset.tab) { tab = t.dataset.tab; render(); }
@@ -98,7 +98,7 @@
   document.addEventListener('change', e => {
     const tip = e.target.dataset.tip; if (!tip) return;
     const s = new Set(done[today()] || []); e.target.checked ? s.add(tip) : s.delete(tip);
-    done[today()] = [...s]; save('done', done);
+    done[today()] = [...s]; save('done', done); render();
   });
   document.addEventListener('submit', e => {
     e.preventDefault();
