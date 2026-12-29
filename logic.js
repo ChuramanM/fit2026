@@ -64,11 +64,20 @@
     const slots = ['breakfast','lunch','dinner','snack'];
     const pool = Object.fromEntries(slots.map(s => [s, MEALS.filter(m => m.slot === s && allowed(m, p))]));
     if (slots.some(s => !pool[s].length)) return null;
+    const at = (m, label, time) => ({...m, slot: label, time});
     const days = Array.from({length:7}, (_, d) => {
-      const meals = slots.map((s, i) => pool[s][(d + i) % pool[s].length]);
-      const sum = () => meals.reduce((t, m) => t + m.kcal, 0);
-      for (let x = 1; x <= 4 && sum() * 1.6 < a.target; x++) meals.push(pool.snack[(d + x) % pool.snack.length], pool.lunch[(d + x) % pool.lunch.length]);
-      const portion = Math.round(Math.min(1.6, Math.max(0.75, a.target / sum()))*20)/20;
+      const pick = (s, x = 0) => pool[s][(d + x) % pool[s].length];
+      const main = ['breakfast','lunch','dinner'].map((s, i) => pick(s, i));
+      // One main meal each; extra energy comes from up to 3 different snacks.
+      const snacks = [];
+      const sum = () => main.concat(snacks).reduce((t, m) => t + m.kcal, 0);
+      const max = Math.min(3, pool.snack.length);
+      while (snacks.length < 1 || (snacks.length < max && sum() * 1.35 < a.target)) snacks.push(pick('snack', snacks.length));
+      const meals = [at(main[0],'Breakfast','07:00')];
+      if (snacks[1]) meals.push(at(snacks[1],'Morning snack','10:00'));
+      meals.push(at(main[1],'Lunch','13:00'), at(snacks[0],'Afternoon snack','16:00'), at(main[2],'Dinner','19:00'));
+      if (snacks[2]) meals.push(at(snacks[2],'Evening snack','21:00'));
+      const portion = Math.round(Math.min(1.8, Math.max(0.75, a.target / sum()))*20)/20;
       return {meals, portion, total: Math.round(sum()*portion/10)*10};
     });
     return days.some(d => d.total < a.target - 150) ? null : days;

@@ -37,7 +37,7 @@
       if (!plan) return '<div class="c">No suitable plan for your needs and allergies. Please see a dietitian.</div>';
       const ai = (profile.allergies || []).length ? '' : '<div class="c"><h2>More ideas from Google Gemini</h2>';
       return '<div class="c">Daily estimate <b>~'+a.target+' kcal</b>. <span class="m">Based on '+esc(me.weight)+' kg. Calories and portions are approximate. Check labels on stock, sauces, tins and wraps for allergens; only the listed allergy types are filtered. “Portion” scales the listed amounts.</span></div>' +
-        plan.map((p,i) => '<div class="c"><h2>Day '+(i+1)+' · ~'+p.total+' kcal · portion ×'+p.portion+'</h2>' + p.meals.map(m => '<p><b>'+m.slot+':</b> '+esc(m.name)+'<br><span class="m">'+esc(m.how)+'</span></p>').join('') + '</div>').join('')  +
+        plan.map((p,i) => '<div class="c"><h2>Day '+(i+1)+' · ~'+p.total+' kcal · portion ×'+p.portion+'</h2>' + p.meals.map(m => '<p><b>'+m.time+' · '+m.slot+':</b> '+esc(m.name)+'<br><span class="m">'+esc(m.how)+'</span></p>').join('') + '</div>').join('')  +
         (ai && ai + '<p class="m">Free tier: Google may use and review what is sent. Only your diet type and the style you type are sent, never your measurements or Fitbit data. Do not type personal details. AI ideas are not allergy-checked.</p>' +
         '<label>Gemini API key (free, from Google AI Studio)<input id="gkey" type="password" autocomplete="off" value="'+esc(load('gkey',''))+'"></label><label>Style, e.g. South African, Emirati, Thai<input id="style" maxlength="40"></label><button data-act="ai">Get 3 ideas</button><div id="ai" style="white-space:pre-wrap"></div></div>');
     },
